@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card border-warning">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle fa-5x text-warning"></i>
+                    </div>
+                    
+                    <h2 class="card-title text-warning mb-3">Access Denied</h2>
+                    
+                    <p class="card-text text-muted mb-4">
+                        Sorry, you don't have permission to access this resource. 
+                        This could be because:
+                    </p>
+                    
+                    <ul class="list-unstyled text-muted mb-4">
+                        <li class="mb-2">
+                            <i class="fas fa-user-lock text-warning me-2"></i>
+                            You need to be logged in to view this page
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-shield-alt text-warning me-2"></i>
+                            You don't have the required permissions
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user-cog text-warning me-2"></i>
+                            Your account may need additional privileges
+                        </li>
+                    </ul>
+                    
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                        @if (User.Identity!.IsAuthenticated)
+                        {
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                                <i class="fas fa-home"></i> Return Home
+                            </a>
+                            <a href="@Url.Action("Profile", "Account")" class="btn btn-outline-secondary">
+                                <i class="fas fa-user"></i> View Profile
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login", "Account", new { returnUrl = Context.Request.Path })" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                            <a href="@Url.Action("Register", "Account")" class="btn btn-outline-secondary">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">
+                                <i class="fas fa-home"></i> Home
+                            </a>
+                        }
+                    </div>
+                    
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <div class="mt-4 pt-3 border-top">
+                            <small class="text-muted">
+                                If you believe this is an error, please contact the site administrator.
+                            </small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

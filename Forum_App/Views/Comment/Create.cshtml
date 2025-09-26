@@ -1,0 +1,74 @@
+@model Forum_App.Models.CreateCommentViewModel
+@{
+    ViewData["Title"] = ViewBag.IsEdit == true ? "Edit Comment" : "Add Comment";
+    var isEdit = ViewBag.IsEdit == true;
+    var commentId = ViewBag.CommentId;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas @(isEdit ? "fa-edit" : "fa-comment")"></i> 
+                        @(isEdit ? "Edit Comment" : "Add Comment")
+                    </h4>
+                    <p class="mb-0 text-muted mt-1">
+                        <i class="fas fa-file-alt text-primary"></i>
+                        On post: <strong>@Model.PostTitle</strong>
+                    </p>
+                </div>
+                <div class="card-body">
+                    @if (isEdit)
+                    {
+                        <form asp-action="Edit" asp-route-id="@commentId" method="post">
+                            @await Html.PartialAsync("_CommentForm", Model)
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Create" method="post">
+                            <input asp-for="PostId" type="hidden">
+                            <input asp-for="PostTitle" type="hidden">
+                            @await Html.PartialAsync("_CommentForm", Model)
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('commentContent');
+        const charCount = document.getElementById('charCount');
+        
+        if (textarea && charCount) {
+            function updateCharCount() {
+                const remaining = 1000 - textarea.value.length;
+                charCount.textContent = `${remaining} characters remaining`;
+                charCount.className = remaining < 100 ? 'form-text text-warning' : 'form-text text-muted';
+            }
+            
+            textarea.addEventListener('input', updateCharCount);
+            updateCharCount(); 
+        }
+        
+        
+        if (textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.max(120, textarea.scrollHeight) + 'px';
+            
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.max(120, this.scrollHeight) + 'px';
+            });
+        }
+    });
+    </script>
+}

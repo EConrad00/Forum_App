@@ -1,0 +1,160 @@
+@model List<Forum_App.Models.ReportWithDetails>
+@{
+    ViewData["Title"] = "Manage Reports";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-flag"></i> Manage Reports</h1>
+                <div class="text-muted">
+                    @ViewBag.TotalReports total reports
+                </div>
+            </div>
+
+            
+            <div class="mb-3">
+                <div class="btn-group" role="group" aria-label="Filter reports">
+                    <a href="@Url.Action("Index")" class="btn @(ViewBag.CurrentStatus == null ? "btn-primary" : "btn-outline-primary")">
+                        <i class="fas fa-list"></i> All Reports
+                    </a>
+                    <a href="@Url.Action("Index", new { status = Forum_App.Models.ReportStatus.Pending })" 
+                       class="btn @(ViewBag.CurrentStatus?.ToString() == "Pending" ? "btn-warning" : "btn-outline-warning")">
+                        <i class="fas fa-clock"></i> Pending Review
+                    </a>
+                    <a href="@Url.Action("Index", new { status = Forum_App.Models.ReportStatus.Resolved })" 
+                       class="btn @(ViewBag.CurrentStatus?.ToString() == "Resolved" ? "btn-success" : "btn-outline-success")">
+                        <i class="fas fa-check"></i> Resolved
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Type</th>
+                                <th>Reported Content</th>
+                                <th>Reason</th>
+                                <th>Reported By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var report in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge @(report.ContentType == "Post" ? "bg-primary" : "bg-info")">
+                                            <i class="fas @(report.ContentType == "Post" ? "fa-file-alt" : "fa-comment")"></i>
+                                            @report.ContentType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="content-preview">
+                                            <small class="text-muted d-block">@report.ContentPreview...</small>
+                                            <a href="@report.ContentUrl" class="btn btn-sm btn-link p-0" target="_blank">
+                                                <i class="fas fa-external-link-alt"></i> View Content
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-truncate d-inline-block" style="max-width: 150px;" title="@report.Report.Reason">
+                                            @report.Report.Reason
+                                        </span>
+                                    </td>
+                                    <td>@report.ReportedByDisplayName</td>
+                                    <td>
+                                        <small>
+                                            @report.Report.CreatedAt.ToString("MMM dd, yyyy")
+                                            <br>
+                                            @report.Report.CreatedAt.ToString("HH:mm")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        @switch (report.Report.Status)
+                                        {
+                                            case Forum_App.Models.ReportStatus.Pending:
+                                                <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> Pending</span>
+                                                break;
+                                            case Forum_App.Models.ReportStatus.Resolved:
+                                                <span class="badge bg-success"><i class="fas fa-check"></i> Resolved</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary"><i class="fas fa-question"></i> @report.Report.Status</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Details", new { id = report.Report.Id })" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <nav aria-label="Reports pagination">
+                        <ul class="pagination justify-content-center">
+                            @if (ViewBag.CurrentPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { status = ViewBag.CurrentStatus, page = ViewBag.CurrentPage - 1 })">Previous</a>
+                                </li>
+                            }
+                            
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { status = ViewBag.CurrentStatus, page = i })">@i</a>
+                                </li>
+                            }
+                            
+                            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { status = ViewBag.CurrentStatus, page = ViewBag.CurrentPage + 1 })">Next</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    @if (ViewBag.CurrentStatus != null)
+                    {
+                        <text>No reports with status "@ViewBag.CurrentStatus" found.</text>
+                    }
+                    else
+                    {
+                        <text>No reports found.</text>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .content-preview {
+        max-width: 250px;
+    }
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>

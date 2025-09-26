@@ -1,0 +1,94 @@
+@model Forum_App.Models.ForumIndexViewModel
+@{
+    ViewData["Title"] = "Forum";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">
+                <i class="fas fa-comments"></i> Forum Categories
+            </h1>
+            
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> @Model.ErrorMessage
+                </div>
+            }
+            
+            @if (Model.Categories.Any())
+            {
+                <div class="row">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-folder"></i> @category.Name
+                                    </h5>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <p class="card-text">@category.Description</p>
+                                    
+                                    @if (category.Topics.Any())
+                                    {
+                                        <div class="mb-3">
+                                            <h6 class="text-muted">Topics:</h6>
+                                            <div class="row">
+                                                @foreach (var topic in category.Topics.Take(3))
+                                                {
+                                                    <div class="col-12">
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-comments"></i>
+                                                            <a href="@Url.Action("Topic", new { id = topic.Id })" class="text-decoration-none">
+                                                                @topic.Name
+                                                            </a>
+                                                            <span class="badge bg-secondary ms-1">@topic.PostCount posts</span>
+                                                        </small>
+                                                    </div>
+                                                }
+                                                @if (category.Topics.Count > 3)
+                                                {
+                                                    <div class="col-12">
+                                                        <small class="text-muted">
+                                                            ... and @(category.Topics.Count - 3) more
+                                                        </small>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    
+                                    <div class="mt-auto">
+                                        <a href="@Url.Action("Category", new { id = category.Id })" class="btn btn-outline-primary">
+                                            <i class="fas fa-arrow-right"></i> View Category
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="card-footer text-muted">
+                                    <small>
+                                        <i class="fas fa-calendar"></i>
+                                        Created: @category.CreatedAt.ToString("MMM dd, yyyy")
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i> No forum categories available at this time.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+}

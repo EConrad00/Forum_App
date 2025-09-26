@@ -1,0 +1,160 @@
+@model Forum_App.Models.UserProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user"></i> @Model.User.DisplayName's Profile
+                    </h4>
+                    @if (Model.IsOwnProfile)
+                    {
+                        <a href="@Url.Action("EditProfile", "Account")" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </a>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            @if (!string.IsNullOrEmpty(Model.User.ProfilePicturePath))
+                            {
+                                <img src="@Model.User.ProfilePicturePath" alt="Profile Picture" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <div class="grid-avatar grid-avatar-3xl mb-3">
+                                    <svg width="60" height="60" fill="white" viewBox="0 0 24 24">
+                                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                    </svg>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <h6 class="text-muted">Display Name</h6>
+                                    <p class="mb-3">@Model.User.DisplayName</p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <h6 class="text-muted">Member Since</h6>
+                                    <p class="mb-3">@Model.User.CreatedAt.ToString("MMMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <h6 class="text-muted">Last Active</h6>
+                                    <p class="mb-3">
+                                        @if (Model.User.LastActiveAt != DateTime.MinValue && Model.User.LastActiveAt != default)
+                                        {
+                                            @Model.User.LastActiveAt.ToString("MMMM dd, yyyy")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Never</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <h6 class="text-muted">Total Posts</h6>
+                                    <p class="mb-3">@Model.TotalPosts</p>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.User.Bio))
+                            {
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h6 class="text-muted">Bio</h6>
+                                        <p class="mb-0">@Model.User.Bio</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Posts:</span>
+                        <strong>@Model.TotalPosts</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Comments:</span>
+                        <strong>@Model.TotalComments</strong>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.CanSendMessage && !Model.IsOwnProfile)
+            {
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-envelope"></i> Contact</h6>
+                    </div>
+                    <div class="card-body">
+                        <a href="@Url.Action("Compose", "Message", new { toUser = Model.User.Email })" class="btn btn-outline-primary btn-block">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.RecentPosts.Any())
+    {
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-comments"></i> Recent Posts</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var postDetail in Model.RecentPosts)
+                        {
+                            <div class="border-bottom pb-3 mb-3">
+                                <h6>
+                                    <a href="@Url.Action("Post", "Forum", new { id = postDetail.Post.Id })" class="text-decoration-none">
+                                        @postDetail.Post.Title
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    Posted @postDetail.Post.CreatedAt.ToString("MMM dd, yyyy") 
+                                    • @postDetail.CommentCount comments
+                                </small>
+                                <p class="text-muted mb-0 mt-1">
+                                    @(postDetail.Post.Content.Length > 150 ? postDetail.Post.Content.Substring(0, 150) + "..." : postDetail.Post.Content)
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <strong class="me-auto">Success</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                @TempData["SuccessMessage"]
+            </div>
+        </div>
+    </div>
+}

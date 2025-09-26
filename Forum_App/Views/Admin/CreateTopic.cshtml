@@ -1,0 +1,62 @@
+@model Forum_App.Models.CreateTopicViewModel
+@{
+    ViewData["Title"] = "Create Topic";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus"></i> Create New Topic
+                    </h4>
+                    <p class="mb-0 text-muted mt-1">
+                        <i class="fas fa-folder text-primary"></i> 
+                        Adding to category: <strong>@Model.CategoryName</strong>
+                    </p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateTopic" method="post">
+                        <input asp-for="CategoryId" type="hidden">
+                        <input asp-for="CategoryName" type="hidden">
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter topic name">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3" 
+                                    placeholder="Describe what this topic is for..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="DisplayOrder" class="form-label"></label>
+                            <input asp-for="DisplayOrder" class="form-control" type="number" min="0" value="0">
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Categories", "Admin")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Categories
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Create Topic
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

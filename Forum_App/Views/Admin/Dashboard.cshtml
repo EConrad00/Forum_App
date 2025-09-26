@@ -1,0 +1,246 @@
+@model Forum_App.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+        <div>
+            <a href="@Url.Action("Categories", "Admin")" class="btn btn-primary">
+                <i class="fas fa-list"></i> Manage Categories
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["ErrorMessage"]?.ToString()))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-0">@Model.TotalUsers</h3>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-0">@Model.TotalPosts</h3>
+                            <p class="mb-0">Total Posts</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-comments fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-0">@Model.TotalComments</h3>
+                            <p class="mb-0">Total Comments</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-reply fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h3 class="mb-0">@Model.PendingReports</h3>
+                            <p class="mb-0">Pending Reports</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-flag fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-flag text-warning"></i> Recent Reports
+                    </h5>
+                    <span class="badge bg-warning">@Model.PendingReports Pending</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentReports.Any())
+                    {
+                        @foreach (var report in Model.RecentReports)
+                        {
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            <span class="badge bg-secondary me-2">@report.ContentType</span>
+                                            @report.Report.Reason
+                                        </h6>
+                                        <p class="text-muted mb-1">
+                                            @report.ContentPreview
+                                        </p>
+                                        <small class="text-muted">
+                                            Reported by @report.ReportedByDisplayName 
+                                            on @report.Report.CreatedAt.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <div class="ms-2">
+                                        <a href="@report.ContentUrl" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="text-center">
+                            <a href="#" class="btn btn-sm btn-outline-secondary">View All Reports</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-check-circle fa-2x mb-2"></i>
+                            <p class="mb-0">No pending reports</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments text-primary"></i> Recent Posts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentPosts.Any())
+                    {
+                        @foreach (var postDetail in Model.RecentPosts)
+                        {
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 me-3">
+                                        @if (!string.IsNullOrEmpty(postDetail.UserProfilePicture))
+                                        {
+                                            <img src="@postDetail.UserProfilePicture" alt="User Avatar" 
+                                                 class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="grid-avatar grid-avatar-md">
+                                                <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
+                                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                                </svg>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            <a href="@Url.Action("Post", "Forum", new { id = postDetail.Post.Id })" 
+                                               class="text-decoration-none" target="_blank">
+                                                @postDetail.Post.Title
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted">
+                                            by @postDetail.UserDisplayName 
+                                            • @postDetail.Post.CreatedAt.ToString("MMM dd, yyyy")
+                                            • @postDetail.CommentCount comments
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="text-center">
+                            <a href="@Url.Action("Index", "Forum")" class="btn btn-sm btn-outline-secondary">View Forum</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-comments fa-2x mb-2"></i>
+                            <p class="mb-0">No recent posts</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("Categories", "Admin")" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-list fa-2x mb-2 d-block"></i>
+                                Manage Categories
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("CreateCategory", "Admin")" class="btn btn-outline-success w-100">
+                                <i class="fas fa-plus fa-2x mb-2 d-block"></i>
+                                Create Category
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="#" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-flag fa-2x mb-2 d-block"></i>
+                                Review Reports
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("Index", "Forum")" class="btn btn-outline-info w-100">
+                                <i class="fas fa-eye fa-2x mb-2 d-block"></i>
+                                View Forum
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

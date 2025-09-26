@@ -1,0 +1,70 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* Footer positioning */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}
+
+/* User avatar containers using CSS Grid for perfect centering */
+
+.grid-avatar {
+  display: grid !important;
+  place-items: center !important;
+  background-color: #6c757d !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  margin: 0 auto !important;
+}
+
+/* Avatar size variants */
+.grid-avatar-xs { width: 30px !important; height: 30px !important; }
+.grid-avatar-sm { width: 32px !important; height: 32px !important; }
+.grid-avatar-md { width: 40px !important; height: 40px !important; }
+.grid-avatar-lg { width: 50px !important; height: 50px !important; }
+.grid-avatar-xl { width: 60px !important; height: 60px !important; }
+.grid-avatar-2xl { width: 80px !important; height: 80px !important; }
+.grid-avatar-3xl { width: 150px !important; height: 150px !important; }
+
+/* Bootstrap column alignment fixes */
+.col-md-2 .grid-avatar,
+.col-md-3 .grid-avatar,
+.col-md-4 .grid-avatar {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.text-center {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+.text-center .grid-avatar {
+  align-self: center !important;
+}

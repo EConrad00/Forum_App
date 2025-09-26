@@ -1,0 +1,245 @@
+@model Forum_App.Models.PrivateMessagesViewModel
+@{
+    ViewData["Title"] = "Messages";
+    var currentFolder = ViewBag.CurrentFolder?.ToString() ?? "inbox";
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalMessages = (int)(ViewBag.TotalMessages ?? 0);
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-envelope"></i> Messages
+                        @if (Model.UnreadCount > 0)
+                        {
+                            <span class="badge bg-danger ms-2">@Model.UnreadCount</span>
+                        }
+                    </h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="@Url.Action("Index", new { folder = "inbox" })" 
+                       class="list-group-item list-group-item-action @(currentFolder == "inbox" ? "active" : "")">
+                        <i class="fas fa-inbox"></i> Inbox
+                        @if (Model.UnreadCount > 0)
+                        {
+                            <span class="badge bg-danger float-end">@Model.UnreadCount</span>
+                        }
+                    </a>
+                    <a href="@Url.Action("Index", new { folder = "sent" })" 
+                       class="list-group-item list-group-item-action @(currentFolder == "sent" ? "active" : "")">
+                        <i class="fas fa-paper-plane"></i> Sent
+                    </a>
+                    <a href="@Url.Action("Compose")" class="list-group-item list-group-item-action text-success">
+                        <i class="fas fa-edit"></i> Compose New
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-@(currentFolder == "sent" ? "paper-plane" : "inbox")"></i>
+                        @(currentFolder == "sent" ? "Sent Messages" : "Inbox")
+                    </h5>
+                    <a href="@Url.Action("Compose")" class="btn btn-success btn-sm">
+                        <i class="fas fa-edit"></i> Compose
+                    </a>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(TempData["SuccessMessage"]?.ToString()))
+                {
+                    <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(TempData["ErrorMessage"]?.ToString()))
+                {
+                    <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger m-3" role="alert">
+                        @Model.ErrorMessage
+                    </div>
+                }
+
+                <div class="card-body p-0">
+                    @if (Model.Conversations.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="50"></th>
+                                        <th width="200">@(currentFolder == "sent" ? "To" : "From")</th>
+                                        <th>Conversation</th>
+                                        <th width="150">Last Message</th>
+                                        <th width="100">Messages</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var conversation in Model.Conversations)
+                                    {
+                                        <tr class="@(conversation.HasUnreadMessages && currentFolder != "sent" ? "table-warning" : "")">
+                                            <td class="text-center">
+                                                @if (!string.IsNullOrEmpty(conversation.OtherParticipantProfilePicture))
+                                                {
+                                                    <img src="@conversation.OtherParticipantProfilePicture" alt="Avatar" 
+                                                         class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                                                }
+                                                else
+                                                {
+                                                    <div class="grid-avatar grid-avatar-xs">
+                                                        <svg width="12" height="12" fill="white" viewBox="0 0 24 24">
+                                                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                                        </svg>
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong>@conversation.OtherParticipantName</strong>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Conversation", new { id = conversation.ConversationId })" 
+                                                   class="text-decoration-none">
+                                                    <div class="fw-bold">@conversation.Subject
+                                                        @if (conversation.HasUnreadMessages && currentFolder != "sent")
+                                                        {
+                                                            <span class="badge bg-danger ms-1">@conversation.UnreadCount</span>
+                                                        }
+                                                    </div>
+                                                    <div class="text-muted small mt-1">@conversation.LastMessagePreview</div>
+                                                </a>
+                                            </td>
+                                            <td class="text-muted small">
+                                                @conversation.LastMessageDate.ToString("MMM dd, yyyy")
+                                                <br>
+                                                @conversation.LastMessageDate.ToString("h:mm tt")
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@conversation.MessageCount</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        
+                        @if (totalPages > 1)
+                        {
+                            <div class="card-footer">
+                                <nav aria-label="Message pagination">
+                                    <ul class="pagination justify-content-center mb-0">
+                                        @if (currentPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="@Url.Action("Index", new { folder = currentFolder, page = currentPage - 1 })">
+                                                    <i class="fas fa-chevron-left"></i>
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+                                        {
+                                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                                <a class="page-link" href="@Url.Action("Index", new { folder = currentFolder, page = i })">@i</a>
+                                            </li>
+                                        }
+
+                                        @if (currentPage < totalPages)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="@Url.Action("Index", new { folder = currentFolder, page = currentPage + 1 })">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </nav>
+                                <div class="text-center text-muted small mt-2">
+                                    Showing messages @((currentPage - 1) * 20 + 1) to @(Math.Min(currentPage * 20, totalMessages)) of @totalMessages
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-@(currentFolder == "sent" ? "paper-plane" : "inbox") fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">
+                                @(currentFolder == "sent" ? "No sent conversations" : "No conversations in your inbox")
+                            </h4>
+                            <p class="text-muted">
+                                @(currentFolder == "sent" ? "Conversations you start will appear here." : "New conversations will appear here when you receive messages.")
+                            </p>
+                            @if (currentFolder != "sent")
+                            {
+                                <a href="@Url.Action("Compose")" class="btn btn-primary">
+                                    <i class="fas fa-edit"></i> Start your first conversation
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="deleteMessageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Message</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this message? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteMessageForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDeleteMessage(messageId, folder) {
+    const form = document.getElementById('deleteMessageForm');
+    form.action = '@Url.Action("Delete")/' + messageId + '?returnFolder=' + folder;
+    new bootstrap.Modal(document.getElementById('deleteMessageModal')).show();
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const alerts = document.querySelectorAll('.alert-dismissible');
+    alerts.forEach(function(alert) {
+        setTimeout(function() {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+});
+</script>

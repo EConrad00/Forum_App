@@ -1,0 +1,190 @@
+@model Forum_App.Models.TopicDetailsViewModel
+@{
+    ViewData["Title"] = Model.Topic?.Name ?? "Topic";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> @Model.ErrorMessage
+                </div>
+            }
+            else if (Model.Topic != null)
+            {
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a href="@Url.Action("Index", "Forum")">
+                                <i class="fas fa-home"></i> Forum
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="@Url.Action("Category", new { id = Model.Topic.CategoryId })">
+                                @Model.Topic.Category.Name
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            @Model.Topic.Name
+                        </li>
+                    </ol>
+                </nav>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                        <h1 class="card-title mb-0">
+                            <i class="fas fa-comments"></i> @Model.Topic.Name
+                        </h1>
+                        @if (Model.CanCreatePosts)
+                        {
+                            <a href="@Url.Action("CreatePost", new { topicId = Model.Topic.Id })" class="btn btn-light">
+                                <i class="fas fa-plus"></i> New Post
+                            </a>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text lead">@Model.Topic.Description</p>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> Created: @Model.Topic.CreatedAt.ToString("MMMM dd, yyyy")
+                        </small>
+                    </div>
+                </div>
+
+                @if (Model.Posts.Any())
+                {
+                    <h3 class="mb-3">Posts in this Topic</h3>
+                    
+                    @foreach (var post in Model.Posts)
+                    {
+                        <div class="card mb-3 @(post.Post.IsPinned ? "border-warning" : "")">
+                            @if (post.Post.IsPinned)
+                            {
+                                <div class="card-header bg-warning text-dark">
+                                    <i class="fas fa-thumbtack"></i> Pinned Post
+                                </div>
+                            }
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-2 text-center">
+                                        @if (!string.IsNullOrEmpty(post.UserProfilePicture))
+                                        {
+                                            <img src="@post.UserProfilePicture" alt="@post.UserDisplayName" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="grid-avatar grid-avatar-xl mb-2">
+                                                <svg width="24" height="24" fill="white" viewBox="0 0 24 24">
+                                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                                </svg>
+                                            </div>
+                                        }
+                                        <div class="small text-muted">@post.UserDisplayName</div>
+                                        <div class="small text-muted">@post.Post.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <h5 class="card-title">
+                                            <a href="@Url.Action("Post", new { id = post.Post.Id })" class="text-decoration-none">
+                                                @post.Post.Title
+                                            </a>
+                                            @if (post.Post.IsLocked)
+                                            {
+                                                <i class="fas fa-lock text-muted ms-2"></i>
+                                            }
+                                        </h5>
+                                        <div class="card-text">
+                                            @if (post.Post.Content.Length > 200)
+                                            {
+                                                <text>@(post.Post.Content.Substring(0, 200))...</text>
+                                                <a href="@Url.Action("Post", new { id = post.Post.Id })" class="text-decoration-none">Read more</a>
+                                            }
+                                            else
+                                            {
+                                                <text>@post.Post.Content</text>
+                                            }
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <div class="small text-muted">
+                                                <i class="fas fa-comments"></i> @post.CommentCount comments
+                                                @if (post.LastActivityAt != post.Post.CreatedAt)
+                                                {
+                                                    <span class="ms-3">Last activity: @post.LastActivityAt.ToString("MMM dd, yyyy")</span>
+                                                }
+                                            </div>
+                                            <div>
+                                                @if (post.CanEdit)
+                                                {
+                                                    <a href="#" class="btn btn-sm btn-outline-primary me-2">Edit</a>
+                                                }
+                                                @if (post.CanDelete)
+                                                {
+                                                    <form method="post" action="@Url.Action("DeletePost", "Forum", new { id = post.Post.Id })" style="display: inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger me-2" onclick="return confirm('Are you sure you want to delete this post?')">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                }
+                                                <a href="@Url.Action("Post", new { id = post.Post.Id })" class="btn btn-sm btn-primary">
+                                                    View Post
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav aria-label="Posts pagination">
+                            <ul class="pagination justify-content-center">
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                        <a class="page-link" href="@Url.Action("Topic", new { id = Model.Topic.Id, page = i })">
+                                            @i
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        No posts in this topic yet. 
+                        @if (Model.CanCreatePosts)
+                        {
+                            <a href="@Url.Action("CreatePost", new { topicId = Model.Topic.Id })" class="alert-link">Be the first to post!</a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login", "Account")" class="alert-link">Login to create the first post!</a>
+                        }
+                    </div>
+                }
+                
+                @if (!Model.CanCreatePosts && !User.Identity.IsAuthenticated)
+                {
+                    <div class="alert alert-warning mt-4" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <a href="@Url.Action("Login", "Account")" class="alert-link">Login</a> or 
+                        <a href="@Url.Action("Register", "Account")" class="alert-link">register</a> to create posts and participate in discussions.
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Topic not found.
+                </div>
+            }
+        </div>
+    </div>
+</div>

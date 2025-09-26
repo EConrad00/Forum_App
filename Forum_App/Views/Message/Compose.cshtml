@@ -1,0 +1,235 @@
+@model Forum_App.Models.CreatePrivateMessageViewModel
+@{
+    ViewData["Title"] = "Compose Message";
+    var isReply = ViewBag.ReplyToUser != null;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> 
+                        @(isReply ? $"Reply to {ViewBag.ReplyToUser}" : "Compose New Message")
+                    </h4>
+                    @if (isReply)
+                    {
+                        <p class="mb-0 text-muted mt-1">
+                            <i class="fas fa-reply"></i>
+                            Replying to message from <strong>@ViewBag.ReplyToUser</strong>
+                        </p>
+                    }
+                </div>
+                <div class="card-body">
+                    <form asp-action="Compose" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="ToUserEmail" class="form-label">
+                                <i class="fas fa-user"></i> To (Email Address)
+                                <span class="text-danger">*</span>
+                            </label>
+                            <div class="position-relative">
+                                <input asp-for="ToUserEmail" class="form-control" 
+                                       placeholder="@(isReply ? "Recipient selected" : "Start typing to search for users...")"
+                                       readonly="@(isReply ? "readonly" : null)"
+                                       autocomplete="off"
+                                       id="userSearchInput">
+                                <div id="userSearchResults" class="dropdown-menu w-100" style="display: none; max-height: 200px; overflow-y: auto; z-index: 1000;"></div>
+                            </div>
+                            <span asp-validation-for="ToUserEmail" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Subject" class="form-label">
+                                <i class="fas fa-tag"></i> Subject
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Subject" class="form-control" 
+                                   placeholder="Enter message subject"
+                                   maxlength="200">
+                            <span asp-validation-for="Subject" class="text-danger"></span>
+                            <div class="d-flex justify-content-end">
+                                <div class="form-text text-end" id="subjectCharCount">
+                                    200 characters remaining
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Content" class="form-label">
+                                <i class="fas fa-comment"></i> Message
+                                <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="Content" class="form-control" rows="12" 
+                                    placeholder="Type your message here..."
+                                    id="messageContent"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                            <div class="d-flex justify-content-end">
+                                <div class="form-text text-end" id="contentCharCount">
+                                    Character count
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (isReply && ViewBag.OriginalMessage != null)
+                        {
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Original Message</h6>
+                                <p class="mb-2">
+                                    <strong>From:</strong> @ViewBag.OriginalMessage.FromUser.DisplayName<br>
+                                    <strong>Sent:</strong> @ViewBag.OriginalMessage.CreatedAt.ToString("MMMM dd, yyyy 'at' h:mm tt")<br>
+                                    <strong>Subject:</strong> @ViewBag.OriginalMessage.Subject
+                                </p>
+                                <div class="border-start border-info border-3 ps-3 text-muted">
+                                    @ViewBag.OriginalMessage.Content
+                                </div>
+                            </div>
+                        }
+
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Messages
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const subjectInput = document.getElementById('Subject');
+        const messageTextarea = document.getElementById('messageContent');
+        const subjectCounter = document.getElementById('subjectCharCount');
+        const contentCounter = document.getElementById('contentCharCount');
+        const userSearchInput = document.getElementById('userSearchInput');
+        const userSearchResults = document.getElementById('userSearchResults');
+        
+        
+        let searchTimeout;
+        if (userSearchInput && userSearchResults && !@(isReply.ToString().ToLower())) {
+            userSearchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    userSearchResults.style.display = 'none';
+                    return;
+                }
+                
+                searchTimeout = setTimeout(function() {
+                    fetch('@Url.Action("SearchUsers")?query=' + encodeURIComponent(query))
+                        .then(response => response.json())
+                        .then(data => {
+                            displayUserSearchResults(data.users);
+                        })
+                        .catch(error => {
+                            console.log('Error searching users:', error);
+                            userSearchResults.style.display = 'none';
+                        });
+                }, 300);
+            });
+            
+            function displayUserSearchResults(users) {
+                if (users.length === 0) {
+                    userSearchResults.innerHTML = '<div class="dropdown-item text-muted"><i class="fas fa-search"></i> No users found</div>';
+                } else {
+                    let html = '';
+                    users.forEach(function(user) {
+                        const avatar = user.profilePicture 
+                            ? `<img src="${user.profilePicture}" class="rounded-circle me-2" style="width: 32px; height: 32px; object-fit: cover;">` 
+                            : '<div class="grid-avatar grid-avatar-sm me-2"><svg width="12" height="12" fill="white" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>';
+                        
+                        html += '<div class="dropdown-item user-search-result d-flex align-items-center" data-email="' + user.email + '" style="cursor: pointer;">';
+                        html += avatar;
+                        html += '<div class="flex-grow-1">';
+                        html += '<div class="fw-bold">' + user.displayName + '</div>';
+                        html += '<small class="text-muted">' + user.email + '</small>';
+                        html += '</div></div>';
+                    });
+                    userSearchResults.innerHTML = html;
+                    
+                    
+                    userSearchResults.querySelectorAll('.user-search-result').forEach(function(item) {
+                        item.addEventListener('click', function() {
+                            userSearchInput.value = this.getAttribute('data-email');
+                            userSearchResults.style.display = 'none';
+                        });
+                    });
+                }
+                userSearchResults.style.display = 'block';
+            }
+            
+            
+            document.addEventListener('click', function(e) {
+                if (!userSearchInput.contains(e.target) && !userSearchResults.contains(e.target)) {
+                    userSearchResults.style.display = 'none';
+                }
+            });
+            
+            
+            userSearchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    userSearchResults.style.display = 'none';
+                }
+            });
+        }
+        
+        
+        if (subjectInput && subjectCounter) {
+            function updateSubjectCounter() {
+                const remaining = 200 - subjectInput.value.length;
+                subjectCounter.textContent = `${remaining} characters remaining`;
+                subjectCounter.className = remaining < 20 ? 'form-text text-end text-warning' : 'form-text text-end text-muted';
+            }
+            
+            subjectInput.addEventListener('input', updateSubjectCounter);
+            updateSubjectCounter();
+        }
+        
+        
+        if (messageTextarea && contentCounter) {
+            function updateContentCounter() {
+                const count = messageTextarea.value.length;
+                contentCounter.textContent = `${count} characters`;
+            }
+            
+            messageTextarea.addEventListener('input', updateContentCounter);
+            updateContentCounter();
+        }
+        
+        
+        if (messageTextarea) {
+            function autoResize() {
+                messageTextarea.style.height = 'auto';
+                messageTextarea.style.height = Math.max(300, messageTextarea.scrollHeight) + 'px';
+            }
+            
+            messageTextarea.addEventListener('input', autoResize);
+            autoResize();
+        }
+    });
+    </script>
+    
+    <style>
+        .user-search-result:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .dropdown-menu {
+            border: 1px solid #dee2e6;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+    </style>
+}

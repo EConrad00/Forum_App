@@ -1,0 +1,6 @@
+@Forum_Categories_HostAddress = http://localhost:5216
+
+GET {{Forum_Categories_HostAddress}}/
+Accept: application/json
+
+###
