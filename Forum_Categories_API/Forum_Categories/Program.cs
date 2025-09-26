@@ -1,14 +1,28 @@
+using Forum_App.Data;
+using Forum_App.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
+builder.Services.AddDbContext<ForumDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<ForumDbContext>()
+    .AddDefaultTokenProviders();
+
+
 builder.Services.AddControllers();
 
-// Add CORS to allow Forum_App to consume this API
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowForumApp", policy =>
     {
-        policy.WithOrigins("https://localhost:7154", "http://localhost:5154") // Common MVC app ports
+        policy.WithOrigins("https://localhost:7154", "http://localhost:5154")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -21,7 +35,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -35,7 +49,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -45,13 +59,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Only use HTTPS redirection in production for easier development
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
 
-// Enable CORS
+
 app.UseCors("AllowAll");
 
 app.UseAuthorization();
